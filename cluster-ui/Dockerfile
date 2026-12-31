@@ -1,5 +1,5 @@
 # Declare the base image
-FROM node:16-alpine3.14
+FROM node:22-alpine
 
 # Build step
 # 1. Copy package.json and package-lock.json to /app dir
