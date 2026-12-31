@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 class User(BaseModel):
     """Represents a user with basic profile information."""
 
-    id: str = Field(default_factory=uuid.uuid4, alias="_id")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")
     name: str = Field(...)
     email: str = Field(...)
     userName: str = Field(...)
@@ -17,8 +17,8 @@ class User(BaseModel):
     class Config:
         """Pydantic configuration for field population and schema examples."""
 
-        allow_population_by_field_name = True
-        schema_extra = {
+        populate_by_name = True
+        json_schema_extra = {
             "example": {
                 "name": "user one",
                 "email": "example@example.com",
@@ -36,7 +36,7 @@ class UserLogin(BaseModel):
     class Config:
         """Pydantic configuration for field population and schema examples."""
 
-        allow_population_by_field_name = True
-        schema_extra = {
+        populate_by_name = True
+        json_schema_extra = {
             "example": {"userName": "testUserName", "password": "testPassword"}
         }

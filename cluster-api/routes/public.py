@@ -159,7 +159,7 @@ async def update_cluster_status(
 def login(data: UserLogin = Body(...)):
     """Authenticate user via Keycloak and return token."""
     try:
-        debug_response(data.dict(), "Received request body", "debug")
+        debug_response(data.model_dump(), "Received request body", "debug")
         keycloak_openid = KeycloakOpenID(
             server_url=os.getenv("KEYCLOAK_URL"),
             realm_name=os.getenv("REALM_NAME"),

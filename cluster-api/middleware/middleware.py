@@ -2,10 +2,11 @@
 import logging
 import os
 
-import jose
 from fastapi import HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from jwcrypto.common import JWException
+from jwcrypto.jwt import JWTExpired
 from keycloak import KeycloakOpenID
 from pyparsing import Any
 from schemas.user_schema import user_from_keycloak_dict, user_from_user_dict
@@ -74,11 +75,11 @@ async def validate_keycloak_token(request: Request, call_next):
         return await call_next(request)
     except HTTPException as http_exception:
         raise http_exception
-    except jose.exceptions.ExpiredSignatureError:
+    except JWTExpired:
         return generate_response(
             False, status.HTTP_401_UNAUTHORIZED, "Token has expired", None
         )
-    except jose.exceptions.JWTError:
+    except JWException:
         return generate_response(
             False, status.HTTP_401_UNAUTHORIZED, "Token is invalid", None
         )

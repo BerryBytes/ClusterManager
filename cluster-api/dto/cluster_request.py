@@ -15,7 +15,9 @@ class ClusterRequest(BaseModel):
     class Config:
         """Pydantic configuration for cluster_request, including schema examples."""
 
-        schema_extra = {
+        # Accept versions sent as numbers, e.g. 1.25
+        coerce_numbers_to_str = True
+        json_schema_extra = {
             "example": {
                 "name": "cluster-name",
                 "subscription_id": "066de609-b04a-4b30-b46c-32537c7f1f6e",

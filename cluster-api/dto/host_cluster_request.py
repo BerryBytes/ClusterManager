@@ -18,8 +18,10 @@ class HostClusterRequest(BaseModel):
     class Config:
         """Pydantic configuration for host_cluster_request,including schema example."""
 
-        allow_population_by_field_name = True
-        schema_extra = {
+        populate_by_name = True
+        # Accept versions sent as numbers, e.g. 1.25
+        coerce_numbers_to_str = True
+        json_schema_extra = {
             "example": {
                 "name": "cluster 1",
                 "region": "us-east-1",

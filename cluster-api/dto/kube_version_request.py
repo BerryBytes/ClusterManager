@@ -14,6 +14,8 @@ class KubeVersionRequest(BaseModel):
     class Config:
         """Pydantic configuration for KubeVersionRequest,including schema example."""
 
+        # Accept versions sent as numbers, e.g. 1.25
+        coerce_numbers_to_str = True
         json_schema_extra = {
             "example": {
                 "name": "example_name",

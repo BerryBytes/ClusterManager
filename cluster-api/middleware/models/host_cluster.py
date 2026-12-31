@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 
 class HostCluster(BaseModel):
-    id: str = Field(default_factory=uuid.uuid4, alias="_id")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")
     name: str = Field(...)
     region: str = Field(...)
     provider: str = Field(...)
@@ -17,8 +17,8 @@ class HostCluster(BaseModel):
     updated: datetime = Field(default_factory=datetime.now)
 
     class Config:
-        allow_population_by_field_name = True
-        schema_extra = {
+        populate_by_name = True
+        json_schema_extra = {
             "example": {
                 "name": "cluster 1",
                 "region": "us-east-1",
