@@ -1,0 +1,57 @@
+name: Weekly SBOM Vulnerability Scan
+
+on:
+  schedule:
+    # Mondays at 03:00 UTC (08:45 Nepal time)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-scan
+
+jobs:
+  sbom-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Trivy
+        # Pinned to a commit so a moved tag cannot change what runs here
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+
+      - name: Install uv
+        run: pipx install uv==0.12.5
+
+      - name: Generate and scan an SBOM for each service
+        run: bash scripts/sbom-scan.sh sbom-reports
+
+      - name: Upload SBOMs and reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-scan
+          path: sbom-reports
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Write summary and alert Google Chat
+        # Also runs when a service could not be scanned, so the alert can say so
+        if: ${{ !cancelled() }}
+        env:
+          GCHAT_WEBHOOK_URL: ${{ secrets.GCHAT_WEBHOOK_URL }}
+        run: node scripts/notify-gchat.mjs sbom-reports
