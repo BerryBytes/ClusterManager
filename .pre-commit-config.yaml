@@ -62,7 +62,8 @@ repos:
           - fastapi
           - pydantic
           - pymongo
-          - python-jose
+          - PyJWT
+          - jwcrypto
           - python-keycloak
           - pyparsing
           - websockets

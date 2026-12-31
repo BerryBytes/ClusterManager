@@ -44,7 +44,7 @@ def create_kubeversion(
     Returns:
         ResponseModel: Success or failure response.
     """
-    debug_response(clusterRequest.dict(), "Received request body", "debug")
+    debug_response(clusterRequest.model_dump(), "Received request body", "debug")
     try:
         kubeversion_data = jsonable_encoder(clusterRequest)
         kubeversion_data["_id"] = str(

@@ -16,8 +16,8 @@ class Cluster(BaseModel):
     updated: datetime = Field(default_factory=datetime.now)
 
     class Config:
-        allow_population_by_field_name = True
-        schema_extra = {
+        populate_by_name = True
+        json_schema_extra = {
             "example": {
                 "name": "one",
                 "user_id": "066de609-b04a-4b30-b46c-32537c7f1f6e",

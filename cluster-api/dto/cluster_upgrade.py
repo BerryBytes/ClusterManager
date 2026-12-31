@@ -15,4 +15,6 @@ class ClusterUpgradeRequest(BaseModel):
         including schema example.
         """
 
-        schema_extra = {"example": {"kube_version": "v1.27.0"}}
+        # Accept versions sent as numbers, e.g. 1.25
+        coerce_numbers_to_str = True
+        json_schema_extra = {"example": {"kube_version": "v1.27.0"}}
