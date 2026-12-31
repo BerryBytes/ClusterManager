@@ -1,4 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
+
+# Security fixes released after the base image was built
+RUN apk upgrade --no-cache
 
 EXPOSE 8002
 
@@ -18,5 +21,8 @@ COPY . /app
 # Install your app
 COPY . .
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
-# Install your app
+# Run as an unprivileged user
+RUN adduser -D -H -u 10001 app
+USER 10001
+
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8081"]
