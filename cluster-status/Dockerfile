@@ -6,7 +6,12 @@ RUN go mod download
 COPY *.go ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o main
 
-FROM alpine:3.18
+FROM alpine:3.25
+
+# Security fixes released after the base image was built
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 COPY --from=builder /app/main .
+USER 10001
 CMD ["./main"]

@@ -1,25 +1,22 @@
-# Declare the base image
-FROM node:22-alpine
-
-# Build step
-# 1. Copy package.json and package-lock.json to /app dir
-RUN mkdir /app
-COPY package*.json /app
-
-# 2. Change working directory to the newly created app dir
+# Stage 1: install dependencies and build
+FROM node:22-alpine AS build
 WORKDIR /app
-
-# 3. Install dependencies
-RUN npm install --legacy-peer-deps
-
-# 4. Copy the source code to /app dir
+COPY package*.json ./
+RUN npm ci --legacy-peer-deps
 COPY . .
-
-# 5. Build the TypeScript code and then run vite build
 RUN npm run build
 
-# 6. Expose port 3000 on the container
-EXPOSE 3000
+# Stage 2: serve the build
+FROM node:22-alpine
+# npm and yarn are not needed at runtime and bring their own vulnerable packages
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+        /usr/local/bin/yarn /usr/local/bin/yarnpkg
+WORKDIR /app
+COPY --from=build --chown=node:node /app /app
+USER node
 
-# 7. Run the app
-CMD ["npm", "run", "preview"]
+# vite preview listens on 4173
+EXPOSE 4173
+CMD ["node", "node_modules/vite/bin/vite.js", "preview"]
