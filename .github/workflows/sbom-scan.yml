@@ -53,5 +53,5 @@ jobs:
         # Also runs when a service could not be scanned, so the alert can say so
         if: ${{ !cancelled() }}
         env:
-          GCHAT_WEBHOOK_URL: ${{ secrets.GCHAT_WEBHOOK_URL }}
+          GCHAT_WEBHOOK_URL: ${{ secrets.SBOM_GOOGLE_CHAT_WEBHOOK }}
         run: node scripts/notify-gchat.mjs sbom-reports
